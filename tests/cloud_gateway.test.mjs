@@ -10,4 +10,10 @@ test('login protects API, cookie expires, admin never forwards',async()=>{
  r=response();await handler({url:'/api/cloud/login',method:'POST',headers:{host:'example.vercel.app',origin:'https://example.vercel.app'},body:{password:'wrong'}},r);assert.equal(r.statusCode,401);
  r=response();await handler({url:'/api/cloud/login',method:'POST',headers:{host:'example.vercel.app',origin:'https://example.vercel.app'},body:{password:'fixture-password'}},r);assert.equal(r.statusCode,200);assert(r.headers['Set-Cookie'].includes('Secure; HttpOnly; SameSite=Strict'));
  const cookie=r.headers['Set-Cookie'].split(';')[0];r=response();await handler({url:'/api/admin/jobs',method:'GET',headers:{cookie}},r);assert.equal(r.statusCode,403);
+ const original=globalThis.fetch;
+ try{
+  globalThis.fetch=async(url,options)=>{assert.equal(String(url),'https://example.onrender.com/api/sbc/matches');assert.equal(options.method,'POST');return new Response(JSON.stringify({total:3}),{status:200,headers:{'Content-Type':'application/json'}})};
+  r=response();await handler({url:'/api/sbc/matches',method:'POST',headers:{cookie,host:'example.vercel.app',origin:'https://example.vercel.app'},body:{grahas:['Sun']}},r);assert.equal(r.statusCode,200);
+  r=response();await handler({url:'/api/sbc/matches',method:'POST',headers:{host:'example.vercel.app',origin:'https://example.vercel.app'},body:{}},r);assert.equal(r.statusCode,401);
+ }finally{globalThis.fetch=original}
 });

@@ -5,7 +5,7 @@ from custom_api import app
 SECRET=os.environ['BACKEND_API_KEY']
 if len(SECRET)<32:raise ValueError('BACKEND_API_KEY must contain at least 32 characters')
 GET={'/api/health','/api/coverage','/api/upstox','/api/market','/api/candles','/api/timeline','/api/daily-research','/api/kp/slot-matches','/api/trajectory-metrics','/api/historical-forecast'}
-POST={'/api/calculate','/api/matches','/api/statistics','/api/feedback'}
+POST={'/api/calculate','/api/matches','/api/statistics','/api/feedback','/api/sbc/explore','/api/sbc/matches'}
 @app.middleware('http')
 async def cloud_guard(request,call_next):
     if request.url.path=='/api/health' and request.method=='GET':return JSONResponse({'status':'ok'})

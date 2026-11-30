@@ -33,6 +33,8 @@ def save_jobs():
         temporary.write_text(json.dumps(JOBS),encoding="utf-8")
         temporary.replace(JOB_FILE)
 app=FastAPI(title="NIFTY KP Terminal",docs_url=None,redoc_url=None,openapi_url=None)
+from sbc_api import router as sbc_router
+app.include_router(sbc_router)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=os.getenv("NIFTY_ALLOWED_HOSTS","127.0.0.1,localhost,testserver").split(","))
 def db(write=False):
     con=duckdb.connect(str(DB))
@@ -520,6 +522,8 @@ def feedback_review():
     with closing(sqlite3.connect(path)) as con:return clean(pd.read_sql_query("SELECT * FROM feedback ORDER BY rowid DESC",con))
 app.mount("/assets",StaticFiles(directory=ROOT/"web/dist/assets",check_dir=False),name="assets")
 @app.get("/demo")
+@app.get("/SBC")
+@app.get("/sbc")
 @app.get("/")
 def index():return FileResponse(ROOT/"web/dist/index.html")
 

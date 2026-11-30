@@ -43,7 +43,7 @@ def existing_chunks(ref):
         if not page:break
     return existing
 
-def upload_snapshot(path,identifier):
+def upload_snapshot(path,identifier,workers=6):
     from pathlib import Path
     path=Path(path)
     if path.stat().st_size>128*1024*1024:raise ValueError('Snapshot exceeds 128 MiB deployment budget; reduce data before upload')
@@ -62,7 +62,7 @@ def upload_snapshot(path,identifier):
         for index in range(count):
             if existing.get(str(index).zfill(6))!=hashlib.sha256(f.read(CHUNK)).hexdigest():pending.append(index)
     from concurrent.futures import as_completed
-    pool=ThreadPoolExecutor(max_workers=6)
+    pool=ThreadPoolExecutor(max_workers=workers)
     futures=[pool.submit(put,i) for i in pending]
     try:
         for completed,future in enumerate(as_completed(futures),1):

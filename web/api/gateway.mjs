@@ -1,7 +1,7 @@
 import {createHmac,timingSafeEqual,scryptSync,randomBytes} from 'node:crypto';
 export const config={maxDuration:30};
 const getPaths=new Set(['health','coverage','upstox','market','candles','timeline','daily-research','kp/slot-matches','trajectory-metrics','historical-forecast']);
-const postPaths=new Set(['calculate','matches','statistics','feedback']);
+const postPaths=new Set(['calculate','matches','statistics','feedback','sbc/explore','sbc/matches']);
 function equal(a,b){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)}
 export function validSession(token,key,now=Date.now()){
  if(!token||!key)return false;
