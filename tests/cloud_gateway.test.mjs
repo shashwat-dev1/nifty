@@ -15,5 +15,8 @@ test('login protects API, cookie expires, admin never forwards',async()=>{
   globalThis.fetch=async(url,options)=>{assert.equal(String(url),'https://example.onrender.com/api/sbc/matches');assert.equal(options.method,'POST');return new Response(JSON.stringify({total:3}),{status:200,headers:{'Content-Type':'application/json'}})};
   r=response();await handler({url:'/api/sbc/matches',method:'POST',headers:{cookie,host:'example.vercel.app',origin:'https://example.vercel.app'},body:{grahas:['Sun']}},r);assert.equal(r.statusCode,200);
   r=response();await handler({url:'/api/sbc/matches',method:'POST',headers:{host:'example.vercel.app',origin:'https://example.vercel.app'},body:{}},r);assert.equal(r.statusCode,401);
+  globalThis.fetch=async(url,options)=>{assert.equal(String(url),'https://example.onrender.com/api/market-day?day=2026-11-27');assert.equal(options.method,'GET');return new Response(JSON.stringify({day:'2026-11-27',rows:[]}),{status:200,headers:{'Content-Type':'application/json'}})};
+  r=response();await handler({url:'/api/market-day?day=2026-11-27',method:'GET',headers:{cookie}},r);assert.equal(r.statusCode,200);
+  r=response();await handler({url:'/api/market-day?day=2026-11-27',method:'GET',headers:{}},r);assert.equal(r.statusCode,401);
  }finally{globalThis.fetch=original}
 });

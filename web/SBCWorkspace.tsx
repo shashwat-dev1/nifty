@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import "./sbc.css";
+import {MarketDay} from './MarketDay';
 const grahas = [
   "Sun",
   "Moon",
@@ -283,7 +284,8 @@ export function SBCWorkspace() {
           </div>
           {!valid && <p role="alert">Select at least one reference graha.</p>}
         </section>
-        {data.isFetching && (
+      <MarketDay timestamp={when+':00+05:30'}/>
+      {data.isFetching && (
           <p role="status">
             Calculating SBC positions, interactions and score timelines…
           </p>

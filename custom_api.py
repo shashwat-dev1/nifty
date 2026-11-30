@@ -278,6 +278,12 @@ def candles(timestamp:datetime,interval:int=1):
         grouped=group.agg({"open":"first","high":"max","low":"min","close":"last"})
         rows=grouped[group.close.count()==interval].reset_index()
     return {"rows":clean(rows),"convention":"Candle-close timestamps. Forward returns are descriptive observed index changes."}
+@app.get('/api/market-day')
+def market_day(day:date):
+    from market_day import selected_day
+    # Independent read transaction; a private supplement lookup must not hold the global DB lock.
+    with db() as con:return selected_day(con,day)
+
 @app.get("/api/studies")
 def studies():
     from private_demo.install_connector import HOME
