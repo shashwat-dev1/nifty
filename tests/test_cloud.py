@@ -25,9 +25,12 @@ def test_snapshot_requires_both_real_databases(tmp_path):
 def test_cloud_auth_fails_closed_in_isolated_process():
  code="""
 from fastapi.testclient import TestClient
-from cloud_backend import app
+from cloud_backend import app,GET,BUILD
 c=TestClient(app)
 assert c.get('/api/health').json()=={'status':'ok'}
+assert c.get('/api/health').headers['X-Research-Code']==BUILD
+assert '/api/market-day' in GET
+assert c.get('/api/market-day?day=2026-11-27').status_code==401
 assert c.get('/api/daily-research?day=2026-11-25').status_code==401
 assert c.get('/api/admin/jobs',headers={'Authorization':'Bearer '+ 'x'*40}).status_code==403
 assert c.get('/custom_api.py',headers={'Authorization':'Bearer '+ 'x'*40}).status_code==403
