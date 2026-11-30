@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import './market-day.css';
 const money=(v:any)=>v==null?'Unavailable':Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const ist=(v:any)=>new Date(new Date(v).getTime()+19800000).toISOString().slice(11,16);
+const ist=(v:any)=>Number.isFinite(new Date(v).getTime())?new Date(new Date(v).getTime()+19800000).toISOString().slice(11,16):'—';
 function aggregate(rows:any[],interval:number){
  if(interval===1||!rows.length)return rows;
  const start=new Date(rows[0].timestamp).getTime()-60000,groups=new Map<number,any[]>();
@@ -10,10 +10,10 @@ function aggregate(rows:any[],interval:number){
  return [...groups.values()].filter(g=>g.length===interval&&g.every((r,i)=>i===0||new Date(r.timestamp).getTime()-new Date(g[i-1].timestamp).getTime()===60000)).map(g=>({timestamp:g[g.length-1].timestamp,open:g[0].open,high:Math.max(...g.map(r=>r.high)),low:Math.min(...g.map(r=>r.low)),close:g[g.length-1].close}));
 }
 export function MarketDay({timestamp}:{timestamp:string}){
- const epoch=new Date(timestamp).getTime(),day=new Date(epoch+19800000).toISOString().slice(0,10);
+ const epoch=new Date(timestamp).getTime(),valid=Number.isFinite(epoch),day=valid?new Date(epoch+19800000).toISOString().slice(0,10):'';
  const [interval,setInterval]=useState(5),[hover,setHover]=useState<any>(null);
  useEffect(()=>setHover(null),[day,interval]);
- const q=useQuery({queryKey:['market-day',day],staleTime:300000,retry:false,queryFn:async({signal})=>{
+ const q=useQuery({queryKey:['market-day',day],enabled:valid,staleTime:300000,retry:false,queryFn:async({signal})=>{
   const r=await fetch('/api/market-day?day='+day,{signal:AbortSignal.any([signal,AbortSignal.timeout(27000)])});if(!r.ok)throw Error('Selected-day NIFTY data could not load');return r.json();
  }});
  const data=q.data,raw=data?.rows||[],rows=useMemo(()=>aggregate(raw,interval),[data,interval]);
@@ -25,7 +25,7 @@ export function MarketDay({timestamp}:{timestamp:string}){
  const x=(v:number)=>74+(v-first)/Math.max(1,last-first)*836,y=(v:number)=>278-(v-lo+pad)/(hi-lo+2*pad)*242;
  return <section className="market-day-panel" aria-label={'NIFTY market day '+day}>
   <div className="market-day-heading"><div><span className="market-day-eyebrow">ACTUAL MARKET DATA</span><h2>NIFTY 50 · {day}</h2></div><span>Selected time: {ist(timestamp)} IST</span></div>
-  {q.isPending?<p role="status">Loading the selected day’s NIFTY prices…</p>:q.isError?<p role="alert">{q.error.message} <button onClick={()=>q.refetch()}>Retry</button></p>:<>
+  {!valid?<p>Select a valid date and time to view NIFTY prices.</p>:q.isPending?<p role="status">Loading the selected day’s NIFTY prices…</p>:q.isError?<p role="alert">{q.error.message} <button onClick={()=>q.refetch()}>Retry</button></p>:<>
    <div className="market-day-cards">
     <article><span>Day open</span><strong data-testid="market-day-open">{money(open)}</strong><small>{data.daily?.open!=null?data.daily.source:(open!=null?'First recorded 09:15 minute open':'No opening price stored')}</small></article>
     <article><span>Daily close</span><strong data-testid="market-day-close">{money(close)}</strong><small>{data.daily?.close_status||'No daily closing price stored'}</small></article>
